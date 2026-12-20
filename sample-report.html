@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI API 成本体检报告（样品）— DEMO-2026-1220</title>
+<style>
+  :root {
+    --ink: #141413;
+    --ink-2: #3d3b36;
+    --ink-3: #6b675e;
+    --paper: #f7f4ee;
+    --card: #fffdf8;
+    --line: #e4ded2;
+    --accent: #c2571a;
+    --good: #2f6b4f;
+    --good-bg: #eef3ee;
+    --bad: #b3261e;
+    --bad-bg: #fbeeec;
+    --warn: #8a6512;
+    --warn-bg: #fbf3df;
+    --mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    --serif: "Songti SC", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1000px; margin: 0 auto; padding: 0 26px 70px; }
+  a { color: var(--accent); }
+  code { font-family: var(--mono); font-size: .9em; background: #f0ebe0; padding: 1px 5px; border-radius: 4px; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
+  .topbar a { text-decoration: none; font-weight: 600; }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-3); background: #fff; }
+  .pill.sample { border-color: #e2b08c; color: var(--accent); background: #fff4ea; }
+
+  header.cover { padding: 46px 0 34px; border-bottom: 1px solid var(--line); }
+  .kicker { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  h1 { font-family: var(--serif); font-size: clamp(30px, 4.6vw, 46px); line-height: 1.2; margin: 0 0 18px; letter-spacing: -0.01em; }
+  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 20px; margin-top: 26px; }
+  .meta div span { display: block; font-size: 12px; color: var(--ink-3); font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  .meta div b { font-weight: 600; font-size: 15px; }
+  @media (max-width: 760px) { .meta { grid-template-columns: 1fr 1fr; } }
+
+  section { padding: 38px 0 8px; }
+  h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 6px; line-height: 1.3; }
+  .sec-num { font-family: var(--mono); font-size: 12px; color: var(--accent); display: block; margin-bottom: 6px; letter-spacing: .1em; }
+  .sec-sub { color: var(--ink-3); font-size: 14px; margin: 0 0 22px; max-width: 46em; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 22px 18px; }
+  .kpi.alert { border-color: #e5b5af; background: #fff8f7; }
+  .kpi .num { font-family: var(--mono); font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .kpi.alert .num { color: var(--bad); }
+  .kpi .lbl { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
+  .kpi .sub { font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: 1fr; } }
+
+  .callout { border-radius: 10px; padding: 16px 20px; font-size: 14px; margin: 16px 0; }
+  .callout.good { background: var(--good-bg); border: 1px solid #cadbcf; color: var(--good); }
+  .callout.warn { background: var(--warn-bg); border: 1px solid #e6d3a1; color: var(--warn); }
+  .callout.bad { background: var(--bad-bg); border: 1px solid #e8c0bb; color: var(--bad); }
+
+  h3 { font-size: 18px; margin: 30px 0 8px; }
+  h3 .fnum { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-right: 8px; }
+  p { margin: 10px 0; color: var(--ink-2); }
+  ul { margin: 8px 0; padding-left: 20px; color: var(--ink-2); }
+  li { margin: 5px 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 14px 0 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; font-family: var(--mono); letter-spacing: .04em; color: var(--ink-3); font-weight: 600; background: #f8f4ec; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.total td { font-weight: 700; background: #faf6ee; }
+  .pos { color: var(--good); }
+  .neg { color: var(--bad); }
+  .table-wrap { overflow-x: auto; }
+
+  .bars { margin: 16px 0 6px; }
+  .barrow { display: grid; grid-template-columns: 150px 1fr 96px; align-items: center; gap: 12px; padding: 5px 0; font-size: 13px; }
+  .barrow .name { font-family: var(--mono); color: var(--ink-2); }
+  .barrow .track { height: 12px; background: #ece6da; border-radius: 99px; overflow: hidden; }
+  .barrow .fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .barrow .fill.muted { background: #9c9484; }
+  .barrow .val { text-align: right; font-family: var(--mono); color: var(--ink-2); }
+  @media (max-width: 620px) { .barrow { grid-template-columns: 110px 1fr 80px; } }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .box h4 { margin: 0 0 6px; font-size: 14px; }
+  .box p { margin: 0; font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .checklist { list-style: none; padding: 0; margin: 12px 0; }
+  .checklist li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); margin: 0; }
+  .checklist li::before { content: ""; flex: 0 0 15px; height: 15px; border: 1.5px solid var(--ink-3); border-radius: 4px; margin-top: 4px; }
+  .checklist b { display: block; font-size: 15px; color: var(--ink); }
+  .checklist span { font-size: 13px; color: var(--ink-3); }
+
+  .method { background: #f1ede4; border-radius: 12px; padding: 20px 22px; font-size: 13px; color: var(--ink-2); }
+  .method b { color: var(--ink); }
+  .method code { background: #e7e1d4; }
+
+  .footer-cta { margin-top: 42px; background: var(--ink); color: var(--paper); border-radius: 14px; padding: 28px 30px; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .footer-cta h3 { margin: 0 0 4px; color: #fff; font-family: var(--serif); font-size: 22px; }
+  .footer-cta p { margin: 0; color: #c9c4b8; font-size: 14px; }
+  .footer-cta a { background: var(--paper); color: var(--ink); padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; }
+
+  footer { margin-top: 28px; font-size: 12px; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media print {
+    body { background: #fff; }
+    .topbar a, .footer-cta { display: none; }
+    .page { max-width: none; padding: 0; }
+    section { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="topbar">
+    <span><span class="pill sample">Sample · 已脱敏</span> &nbsp; 报告编号 DEMO-2026-1220</span>
+    <a href="index.html">← 返回服务介绍</a>
+  </div>
+
+  <header class="cover">
+    <div class="kicker">AI API Cost Audit Report</div>
+    <h1>某 AI 应用团队<br>API 账单成本体检报告</h1>
+    <div class="meta">
+      <div><span>观察期</span><b>2026-12-17 20:39 → 12-20 15:25</b></div>
+      <div><span>样本量</span><b>284 条请求 · 4 个通道</b></div>
+      <div><span>账单（Claude 分组）</span><b>$8.71（≈ ¥62）</b></div>
+      <div><span>可核实多扣</span><b style="color:var(--bad)">$2.16（24.8%）</b></div>
+    </div>
+  </header>
+
+  <!-- 01 summary -->
+  <section>
+    <span class="sec-num">01 / 结论摘要</span>
+    <h2>3 天里多扣了 2 块 1 毛 6，占账单四分之一</h2>
+    <p class="sec-sub">以下金额均来自网关返回的 usage 与供应商账单日志逐条比对，计算口径公开在文末。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="num">$8.71</div><div class="lbl">实际扣费（66.8 小时）</div><div class="sub">折合约 $3.13/天，$94/月（按同用量）</div></div>
+      <div class="kpi alert"><div class="num">$2.16</div><div class="lbl">可核实多扣（账单的 24.8%）</div><div class="sub">按正常计费应为 $6.55，多付约 1/3</div></div>
+      <div class="kpi"><div class="num">1.70×</div><div class="lbl">主力通道输入 token 虚高倍率</div><div class="sub">同 prompt 在正常通道与问题通道间重复实测</div></div>
+    </div>
+    <div class="callout bad"><b>核心问题：</b>约 77% 的用量落在「通道 A」，它对同一段输入稳定上报 1.70 倍 token 并据此扣费；另有「通道 C」在短请求上凭空产生 34,247 个缓存 token，单条扣费达到正常的 65 倍。模型本身质量正常（签名校验通过），问题是计费失真。</div>
+  </section>
+
+  <!-- 02 findings -->
+  <section>
+    <span class="sec-num">02 / 主要发现</span>
+    <h2>三个发现</h2>
+
+    <h3><span class="fnum">F1</span>通道 A：输入 token 稳定虚高 1.70 倍</h3>
+    <p>把同一段输入重复发送，请求会随机落到不同通道。正常通道与问题通道的报告值对比如下：</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>测试输入</th><th class="num">正常通道 p</th><th class="num">通道 A p</th><th class="num">倍率</th></tr></thead>
+      <tbody>
+        <tr><td>中等英文（1,373 字符）</td><td class="num">560（通道 B / D）</td><td class="num">952</td><td class="num neg">1.70×</td></tr>
+        <tr><td>长中文（3,852 字符）</td><td class="num">3,980（通道 B / C）</td><td class="num">6,766</td><td class="num neg">1.70×</td></tr>
+        <tr><td>短问题 <code>1+1=?</code></td><td class="num">13（通道 B）</td><td class="num">79 + 34,247 缓存（通道 C）</td><td class="num neg">见 F2</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>该倍率在短中文、长英文、缓存创建上都稳定在 1.69–1.71，不像分词器差异，更像链路上乘了固定系数。通道 A 占全部请求的 49%（139/284），却占了账单的 <b>77.2%</b>（$6.73）；其输入侧（含缓存创建/读取）折合 2,592,811 quota，按 1/1.70 还原后估算多扣 <b>$2.14</b>。</p>
+
+    <h3><span class="fnum">F2</span>通道 C：短请求凭空多出 34,247 个缓存 token</h3>
+    <p>同一句 <code>1+1=?</code> 正常只记 13 个输入 token、扣 67 quota。但在 12-20 出现 3 次异常记录：<code>prompt_tokens=79</code> + <code>cache_read=34,247</code>，单条扣 <b>4,335 quota（≈$0.0087）</b>，是正常值的约 65 倍。长文本请求在该通道计数正常（3,980），异常仅限短请求。</p>
+
+    <h3><span class="fnum">F3</span>多通道池导致缓存无法复用</h3>
+    <p>除上述异常外，全部 284 条记录的 <code>cache_read</code> 均为 0——同一段上下文无法在不同通道间命中缓存，每次都在按全价重复发送。这不会直接体现在“多扣”里，但会持续抬高输入成本。</p>
+
+    <h3><span class="fnum">F4</span>跨分组抽查（附带检查）</h3>
+    <div class="grid2">
+      <div class="box"><h4>GPT 分组：正常</h4><p>8 条重复请求落在 4 个通道，短问全部 p=10 / c=5 / 27 quota，中等输入 p=312–313，完全一致，无虚高。</p></div>
+      <div class="box"><h4>Gemini 分组：异常</h4><p>同一句短问在 3 个通道分别被记 2 / 38 / 1,476 token（最高约 740 倍）；中等输入 308 vs 1,201。该组用量小，金额影响忽略不计。</p></div>
+    </div>
+  </section>
+
+  <!-- 03 money -->
+  <section>
+    <span class="sec-num">03 / 钱花在哪</span>
+    <h2>账单结构与时间线</h2>
+
+    <h3>按日账单</h3>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>日期</th><th class="num">请求数</th><th class="num">实际账单</th><th class="num">其中多扣</th><th class="num">正常应付</th><th class="num">加价</th></tr></thead>
+      <tbody>
+        <tr><td>12-17</td><td class="num">86</td><td class="num">$6.06</td><td class="num neg">$1.80</td><td class="num">$4.26</td><td class="num">+42%</td></tr>
+        <tr><td>12-18</td><td class="num">35</td><td class="num">$0.94</td><td class="num neg">$0.04</td><td class="num">$0.91</td><td class="num">+4%</td></tr>
+        <tr><td>12-19</td><td class="num">65</td><td class="num">$0.43</td><td class="num neg">$0.11</td><td class="num">$0.32</td><td class="num">+35%</td></tr>
+        <tr><td>12-20</td><td class="num">98</td><td class="num">$1.27</td><td class="num neg">$0.22</td><td class="num">$1.05</td><td class="num">+20%</td></tr>
+        <tr class="total"><td>合计</td><td class="num">284</td><td class="num">$8.71</td><td class="num neg">$2.16</td><td class="num">$6.55</td><td class="num">+33%</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>按通道分布（金额）</h3>
+    <div class="bars">
+      <div class="barrow"><span class="name">通道 A</span><div class="track"><div class="fill" style="width:77%"></div></div><span class="val">$6.73 · 77.2%</span></div>
+      <div class="barrow"><span class="name">通道 B</span><div class="track"><div class="fill muted" style="width:18%"></div></div><span class="val">$1.58 · 18.1%</span></div>
+      <div class="barrow"><span class="name">通道 C</span><div class="track"><div class="fill muted" style="width:3%"></div></div><span class="val">$0.27 · 3.1%</span></div>
+      <div class="barrow"><span class="name">通道 D</span><div class="track"><div class="fill muted" style="width:1.5%"></div></div><span class="val">$0.13 · 1.5%</span></div>
+    </div>
+    <p style="font-size:13px;color:var(--ink-3)">通道 A 多扣 $2.14；通道 C 虚假缓存多扣 $0.026；合计 $2.16。每个通道的扣费公式本身一致（见文末口径），问题出在上报的 token 数。</p>
+  </section>
+
+  <!-- 04 opportunities -->
+  <section>
+    <span class="sec-num">04 / 可执行优化清单</span>
+    <h2>能省多少，怎么省</h2>
+    <p class="sec-sub">「已核实」为账单可对账的金额；「情景估算」依赖业务可接受的迁移假设，需抽样验证后才算数。</p>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>项目</th><th>状态</th><th class="num">预计节省 / 期</th><th class="num">折合月</th><th>所需时间</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>向供应商对账追回，或切换掉虚高通道</td><td><span class="pill sample">已核实</span></td><td class="num pos">$2.16</td><td class="num pos">$23</td><td>本周</td></tr>
+        <tr><td>2</td><td>模型分档：30% Claude 流量迁至 GPT 6.3 Astra（单价约 1/3.16）</td><td><span class="pill">情景估算</span></td><td class="num pos">$1.79</td><td class="num pos">$19</td><td>2 周</td></tr>
+        <tr><td>3</td><td>固定通道/会话粘性，提高 prompt 缓存命中（假设 30% 输入可命中）</td><td><span class="pill">情景估算</span></td><td class="num pos">$1.48</td><td class="num pos">$16</td><td>2 周</td></tr>
+        <tr><td>4</td><td>每日账单对账 + 异常阈值告警</td><td><span class="pill">风险止损</span></td><td class="num">—</td><td class="num">—</td><td>1–2 天</td></tr>
+        <tr class="total"><td></td><td>合计（含两项情景估算）</td><td></td><td class="num pos">$5.43</td><td class="num pos">≈$58</td><td>当前月账单约 $94</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout good"><b>数据换算：</b>本期 66.8 小时账单 $8.71 → 按同用量折算 30 天约 $94。仅第 1 项（已核实）每月就是 $23；若第 2、3 项也成立，合计每月可省约 $58，约为当前月账单的 62%。</div>
+
+    <h3>行动清单</h3>
+    <ul class="checklist">
+      <li><div><b>向供应商提交对账</b><span>附精确时间点与日志行（如 15:19:21 p=952、15:25:33 p=6766、15:24:56 p=79 + cache 34247），要求核查上报倍率并退还多扣额度。</span></div></li>
+      <li><div><b>准备备用渠道</b><span>供应商若不处理，切换到计数正常的通道/分组或备用供应商，避免继续按 1.7 倍付费。</span></div></li>
+      <li><div><b>部署每日对账与告警</b><span>每天自动拉取用量/账单日志，对“单条 quota &gt; 阈值”“prompt_tokens 偏离基线 &gt; 1.5×”“cache_read 异常”告警。</span></div></li>
+      <li><div><b>按任务做模型分档</b><span>先抽样 30% 可迁移任务到 GPT 6.3 Astra，对比质量与成本后再扩大比例。</span></div></li>
+      <li><div><b>修复缓存复用</b><span>固定通道或使用会话粘性路由，验证 cache_read 命中率从 0 提升后复测账单。</span></div></li>
+      <li><div><b>下月复检</b><span>复测同样指标，确认多扣消失、节省落地。</span></div></li>
+    </ul>
+  </section>
+
+  <!-- 05 method -->
+  <section>
+    <span class="sec-num">05 / 口径与方法</span>
+    <h2>这些数字怎么算的</h2>
+    <div class="method">
+      <p><b>数据来源：</b>供应商只读日志接口返回的 284 条请求记录（时间、通道、prompt_tokens、completion_tokens、缓存 token、quota、扣费表达式），以及用同一 key 发出的对照探针请求返回的 usage。</p>
+      <p><b>计费口径：</b>500,000 quota = $1（USD/CNY 按 7.15 换算）。Claude 分组：<code>quota = round((p×4 + cr×0.2 + cc×5 + cc1h×8 + c×20) × 1.2 ÷ 2)</code>，实测 78/78 条记录吻合；折合输入 $4.8/M、输出 $24/M、缓存写 $6/M、缓存读 $0.24/M。GPT 分组折合输入 $1.52/M、输出 $7.6/M；Gemini 分组输入 $1.8/M、输出 $9/M。</p>
+      <p><b>虚高估算：</b>通道 A 输入侧（含缓存创建/读取）quota 按 1/1.70 还原为正常值，差额即估算多扣；假设其输出 token 无虚高。通道 C 按异常记录与正常记录的 quota 差额计。情景估算（第 2、3 项）基于文中写明的假设，仅用于排序优先级。</p>
+      <p><b>局限：</b>外部只能观测到网关返回与账单上报，无法区分问题出在上游渠道还是网关；本报告不做主观定性或法律结论。样本已对供应商名、账号、通道编号做脱敏处理。</p>
+    </div>
+  </section>
+
+  <div class="footer-cta">
+    <div><h3>想给自己的账单也做一次体检？</h3><p>先来一次免费初诊：发一张账单截图，24 小时内告诉你值不值得做。</p></div>
+    <a href="index.html#contact">预约免费初诊 →</a>
+  </div>
+
+  <footer>
+    <span>AI 成本体检 · 样品报告 DEMO-2026-1220</span>
+    <span>本报告为演示样品，数据来自真实巡检并经脱敏。</span>
+  </footer>
+</div>
+</body>
+</html>
